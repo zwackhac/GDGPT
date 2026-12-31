@@ -20,7 +20,7 @@ var history: Array[Dictionary] = []
 var selected_code := ""
 var target_editor: CodeEdit
 var target_line := -1
-var scene_builder: RefCounted
+var scene_builder: Variant
 var pending_plan: Dictionary = {}
 
 func _enter_tree() -> void:
@@ -231,10 +231,12 @@ func _snapshot_scene_tree(node: Node, depth: int, budget: Array) -> Dictionary:
 		snapshot["script"] = attached_script.resource_path
 	if depth >= 7 or int(budget[0]) <= 0:
 		return snapshot
+	var children: Array = snapshot["children"]
 	for child in node.get_children():
 		if int(budget[0]) <= 0:
 			break
-		(snapshot["children"] as Array).append(_snapshot_scene_tree(child, depth + 1, budget))
+		children.append(_snapshot_scene_tree(child, depth + 1, budget))
+	snapshot["children"] = children
 	return snapshot
 
 func _capture_selection() -> bool:
@@ -387,31 +389,16 @@ func _apply_pending_scene_plan() -> void:
 		return
 	var undo_redo := get_undo_redo()
 	undo_redo.create_action("GDGPT: Build Scene")
-	undo_redo.add_do_method(self, "_attach_generated_group", scene_root, generated_group)
-	undo_redo.add_undo_method(self, "_detach_generated_group", scene_root, generated_group)
+	undo_redo.add_do_method(scene_root, "add_child", generated_group, true)
+	undo_redo.add_do_method(self, "_set_owner_recursive", generated_group, scene_root)
+	undo_redo.add_undo_method(scene_root, "remove_child", generated_group)
 	undo_redo.add_do_reference(generated_group)
-	undo_redo.add_undo_reference(generated_group)
 	undo_redo.commit_action()
 	_add_message("System", "Scene group added. Save the scene to keep the changes; Undo is available in the editor.")
 
-func _attach_generated_group(scene_root: Node, generated_group: Node) -> void:
-	if not is_instance_valid(scene_root) or not is_instance_valid(generated_group):
-		return
-	if generated_group.get_parent() != null:
-		generated_group.get_parent().remove_child(generated_group)
-	scene_root.add_child(generated_group, true)
-	generated_group.owner = scene_root
-	_set_owner_recursive(generated_group, scene_root)
-
-func _detach_generated_group(scene_root: Node, generated_group: Node) -> void:
-	if not is_instance_valid(scene_root) or not is_instance_valid(generated_group):
-		return
-	if generated_group.get_parent() == scene_root:
-		scene_root.remove_child(generated_group)
-
 func _set_owner_recursive(node: Node, scene_root: Node) -> void:
+	node.owner = scene_root
 	for child in node.get_children():
-		child.owner = scene_root
 		_set_owner_recursive(child, scene_root)
 
 func _read_response_text(data: Dictionary) -> String:
