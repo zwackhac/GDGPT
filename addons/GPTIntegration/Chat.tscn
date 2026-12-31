@@ -19,7 +19,7 @@ theme_override_constants/separation = 8
 
 [node name="Prompt" type="TextEdit" parent="."]
 custom_minimum_size = Vector2(0, 92)
-placeholder_text = "Ask GDGPT to explain, write, or debug GDScript..."
+placeholder_text = "Chat, build a 3D scene, or ask to organize the scene tree..."
 wrap_mode = 1
 
 [node name="Send" type="Button" parent="."]
@@ -39,3 +39,11 @@ text = "Fix"
 [node name="Comment" type="Button" parent="Actions"]
 size_flags_horizontal = 3
 text = "Comment"
+
+[node name="BuildScene" type="Button" parent="Actions"]
+size_flags_horizontal = 3
+text = "Build Scene"
+
+[node name="Organize" type="Button" parent="Actions"]
+size_flags_horizontal = 3
+text = "Organize"
