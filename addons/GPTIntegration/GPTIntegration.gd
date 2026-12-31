@@ -34,10 +34,10 @@ func _enter_tree() -> void:
 	chat_dock = preload("res://addons/GPTIntegration/Chat.tscn").instantiate()
 	add_control_to_dock(EditorPlugin.DOCK_SLOT_LEFT_UL, chat_dock)
 
-	chat_dock.get_node("Button").pressed.connect(_on_chat_pressed)
-	chat_dock.get_node("HBoxContainer/Action").pressed.connect(_on_action_pressed)
-	chat_dock.get_node("HBoxContainer/Help").pressed.connect(_on_help_pressed)
-	chat_dock.get_node("HBoxContainer/Summary").pressed.connect(_on_summary_pressed)
+	chat_dock.get_node("Layout/Buttons/Chat").pressed.connect(_on_chat_pressed)
+	chat_dock.get_node("Layout/Buttons/Action").pressed.connect(_on_action_pressed)
+	chat_dock.get_node("Layout/Buttons/Help").pressed.connect(_on_help_pressed)
+	chat_dock.get_node("Layout/Buttons/Summary").pressed.connect(_on_summary_pressed)
 
 	add_tool_menu_item("GPT Chat Settings", _show_settings)
 
@@ -186,11 +186,11 @@ func _save_settings() -> void:
 # ---------------------------------------------------------------------------
 
 func _on_chat_pressed() -> void:
-	var prompt := str(chat_dock.get_node("TextEdit").text).strip_edges()
+	var prompt := str(chat_dock.get_node("Layout/TextEdit").text).strip_edges()
 	if prompt.is_empty():
 		return
 
-	chat_dock.get_node("TextEdit").text = ""
+	chat_dock.get_node("Layout/TextEdit").text = ""
 	request_mode = RequestMode.CHAT
 	chat_history.append({"role": "user", "content": prompt})
 	_trim_chat_history()
@@ -230,13 +230,13 @@ func _on_action_pressed() -> void:
 		_add_to_chat("GDGPT", "Select the GDScript you want to use as context first.")
 		return
 
-	var instruction := str(chat_dock.get_node("TextEdit").text).strip_edges()
+	var instruction := str(chat_dock.get_node("Layout/TextEdit").text).strip_edges()
 	if instruction.begins_with("#"):
 		instruction = instruction.substr(1).strip_edges()
 	if instruction.is_empty():
 		instruction = "Improve or extend the selected code while preserving its existing behavior."
 
-	chat_dock.get_node("TextEdit").text = ""
+	chat_dock.get_node("Layout/TextEdit").text = ""
 	request_mode = RequestMode.ACTION
 	_send_one_shot(
 		"You are editing a Godot 4 GDScript file. Task: " + instruction +
@@ -478,21 +478,21 @@ func _add_to_chat(speaker: String, message: String) -> void:
 
 	var bubble := preload("res://addons/GPTIntegration/ChatBubble.tscn").instantiate()
 	bubble.get_node("RichTextLabel").text = speaker + ":\n" + message
-	chat_dock.get_node("ScrollContainer/VBoxContainer").add_child(bubble)
+	chat_dock.get_node("Layout/ScrollContainer/VBoxContainer").add_child(bubble)
 	call_deferred("_scroll_chat_to_bottom")
 
 
 func _scroll_chat_to_bottom() -> void:
 	if not is_instance_valid(chat_dock):
 		return
-	var scroll := chat_dock.get_node_or_null("ScrollContainer")
+	var scroll := chat_dock.get_node_or_null("Layout/ScrollContainer")
 	if scroll:
 		scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value)
 
 
 func _set_status(message: String) -> void:
 	if is_instance_valid(chat_dock):
-		var status := chat_dock.get_node_or_null("Status")
+		var status := chat_dock.get_node_or_null("Layout/Status")
 		if status:
 			status.text = message
 
@@ -500,7 +500,7 @@ func _set_status(message: String) -> void:
 func _set_busy(busy: bool) -> void:
 	if not is_instance_valid(chat_dock):
 		return
-	chat_dock.get_node("Button").disabled = busy
-	chat_dock.get_node("HBoxContainer/Action").disabled = busy
-	chat_dock.get_node("HBoxContainer/Help").disabled = busy
-	chat_dock.get_node("HBoxContainer/Summary").disabled = busy
+	chat_dock.get_node("Layout/Buttons/Chat").disabled = busy
+	chat_dock.get_node("Layout/Buttons/Action").disabled = busy
+	chat_dock.get_node("Layout/Buttons/Help").disabled = busy
+	chat_dock.get_node("Layout/Buttons/Summary").disabled = busy
