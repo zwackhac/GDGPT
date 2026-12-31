@@ -78,7 +78,7 @@ func _open_settings() -> void:
 	window.popup_centered(Vector2i(520, 230))
 
 func _save_settings() -> void:
-	DirAccess.make_dir_recursive_absolute("user://gdgpt")
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://gdgpt"))
 	var cfg := ConfigFile.new()
 	cfg.set_value("openai", "api_key", api_key)
 	cfg.set_value("openai", "model", model)
